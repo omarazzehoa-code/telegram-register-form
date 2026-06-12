@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل Neex</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .phone-input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .phone-input-group select {
+      flex: 0 0 120px;
+    }
+
+    .phone-input-group input {
+      flex: 1;
+    }
+
+    .required {
+      color: #e74c3c;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .success-message {
+      display: none;
+      background: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .error-message {
+      display: none;
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      color: #667eea;
+      font-size: 14px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 تسجيل Neex</h1>
+      <p>ملء البيانات للبدء معنا</p>
+    </div>
+
+    <div class="success-message" id="successMessage">
+      ✅ تم التسجيل بنجاح! شكراً لك.
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <form id="registrationForm">
+      <div class="form-group">
+        <label for="name">الاسم الكامل <span class="required">*</span></label>
+        <input type="text" id="name" name="name" required placeholder="أدخل اسمك الكامل">
+      </div>
+
+      <div class="form-group">
+        <label for="email">البريد الإلكتروني (اختياري)</label>
+        <input type="email" id="email" name="email" placeholder="أدخل بريدك الإلكتروني">
+      </div>
+
+      <div class="form-group">
+        <label>رقم الهاتف <span class="required">*</span></label>
+        <div class="phone-input-group">
+          <select id="countryCode" name="countryCode" required>
+            <option value="">اختر الدولة</option>
+          </select>
+          <input type="tel" id="phone" name="phone" required placeholder="رقم الهاتف" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="loading" id="loading">
+        <span class="spinner"></span>
+        جاري التسجيل...
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">تسجيل</button>
+    </form>
+
+    <div class="footer">
+      <p>بيانات آمنة وسرية 🔒</p>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.location.origin;
+
+    // Get URL parameters
+    function getUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        chatId: params.get('chat_id'),
+      };
+    }
+
+    // Load countries
+    async function loadCountries() {
+      try {
+        const response = await fetch(`${API_URL}/api/countries`);
+        const countries = await response.json();
+        
+        const select = document.getElementById('countryCode');
+        countries.forEach(country => {
+          const option = document.createElement('option');
+          option.value = country.code;
+          option.textContent = `${country.name} (${country.code})`;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Failed to load countries:', error);
+      }
+    }
+
+    // Handle form submission
+    document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const countryCode = document.getElementById('countryCode').value;
+      const params = getUrlParams();
+
+      // Validation
+      if (!name || !phone || !countryCode) {
+        showError('الرجاء ملء جميع الحقول المطلوبة');
+        return;
+      }
+
+      if (!/^\d+$/.test(phone)) {
+        showError('رقم الهاتف يجب أن يحتوي على أرقام فقط');
+        return;
+      }
+
+      // Show loading
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('submitBtn').disabled = true;
+
+      try {
+        const response = await fetch(`${API_URL}/api/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name,
+            email: email || null,
+            phone,
+            countryCode,
+            chatId: params.chatId,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showSuccess();
+          document.getElementById('registrationForm').reset();
+          // Redirect after 2 seconds
+          setTimeout(() => {
+            window.location.href = 'tg://user?id=' + params.chatId;
+          }, 2000);
+        } else {
+          showError(data.error || 'حدث خطأ أثناء التسجيل');
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        showError('حدث خطأ في الاتصال. الرجاء المحاولة لاحقاً');
+      } finally {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('submitBtn').disabled = false;
+      }
+    });
+
+    function showSuccess() {
+      document.getElementById('successMessage').style.display = 'block';
+      document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    function showError(message) {
+      document.getElementById('errorMessage').textContent = message;
+      document.getElementById('errorMessage').style.display = 'block';
+      document.getElementById('successMessage').style.display = 'none';
+    }
+
+    // Initialize
+    loadCountries();
+  </script>
+</body>
+</html>
