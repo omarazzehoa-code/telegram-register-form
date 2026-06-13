@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const mysql = require('mysql2/promise');
+const { Pool } = require('pg');
 require('dotenv').config();
 
 const app = express();
@@ -11,20 +11,10 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
-// Database connection pool
-let pool;
-
-async function initializeDatabase() {
-  pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-  });
-}
+// PostgreSQL connection pool
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
 
 // Countries list
 const COUNTRIES = [
@@ -72,19 +62,14 @@ app.post('/api/register', async (req, res) => {
     const fullPhone = `${countryCode}${phone}`;
 
     // Insert into database
-    const connection = await pool.getConnection();
-    try {
-      const query = 'INSERT INTO leads (name, email, phone, createdAt) VALUES (?, ?, ?, NOW())';
-      const [result] = await connection.execute(query, [name, email || null, fullPhone]);
+    const query = 'INSERT INTO leads (name, email, phone, "createdAt") VALUES ($1, $2, $3, NOW()) RETURNING id';
+    const result = await pool.query(query, [name, email || null, fullPhone]);
 
-      res.json({
-        success: true,
-        message: 'تم التسجيل بنجاح!',
-        leadId: result.insertId,
-      });
-    } finally {
-      connection.release();
-    }
+    res.json({
+      success: true,
+      message: 'تم التسجيل بنجاح!',
+      leadId: result.rows[0].id,
+    });
   } catch (error) {
     console.error('Registration error:', error);
     res.status(500).json({ error: 'Failed to register. Please try again.' });
@@ -95,6 +80,41 @@ app.post('/api/register', async (req, res) => {
 app.get('/health', (req, res) => {
   res.json({ status: 'OK' });
 });
+
+// Initialize database
+async function initializeDatabase() {
+  try {
+    // Create leads table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS leads (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(255),
+        phone VARCHAR(20) NOT NULL,
+        "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Create telegramSessions table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS "telegramSessions" (
+        id SERIAL PRIMARY KEY,
+        "chatId" VARCHAR(50) UNIQUE NOT NULL,
+        step VARCHAR(50) NOT NULL,
+        name VARCHAR(255),
+        email VARCHAR(255),
+        country VARCHAR(255),
+        "countryCode" VARCHAR(10),
+        "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    console.log('✅ Database tables initialized');
+  } catch (error) {
+    console.error('❌ Database initialization error:', error);
+  }
+}
 
 // Start server
 async function start() {
